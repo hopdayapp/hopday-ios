@@ -1,0 +1,29 @@
+# Builds the Android app (an .aab for Google Play) on Expo.
+# The first run also creates the Android upload key; Expo keeps it safe, nothing secret is in this repository.
+name: Android build
+
+on:
+  workflow_dispatch:          # "Run workflow" button on GitHub › Actions
+  push:
+    paths: [".github/android-build-trigger.txt"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check the Expo token is there
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then echo "::error::Missing secret EXPO_TOKEN"; exit 1; fi
+      - name: Start the Android build on Expo (creates the upload key the first time)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx --yes eas-cli@latest build --platform android --profile production --non-interactive --no-wait

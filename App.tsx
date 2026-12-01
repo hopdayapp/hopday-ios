@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, StatusBar, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, BackHandler, Linking, PermissionsAndroid, Platform, Pressable, StatusBar, StyleSheet, Text, View } from "react-native";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView, WebViewMessageEvent } from "react-native-webview";
 import type { ShouldStartLoadRequest } from "react-native-webview/lib/WebViewTypes";
 import * as WebBrowser from "expo-web-browser";
@@ -10,13 +11,13 @@ import * as AppleAuthentication from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
 import * as Haptics from "expo-haptics";
 import * as StoreReview from "expo-store-review";
-import { after } from "expo-widgets";
-import { DayActivity, TodayWidget, type DayProps } from "./widgets/HopdayWidgets";
-import {
-  isHealthDataAvailable,
-  queryStatisticsForQuantity,
-  requestAuthorization,
-} from "@kingstinct/react-native-healthkit";
+import type { DayProps } from "./widgets/HopdayWidgets";
+
+/* iPhone-only parts (Home Screen widgets, Live Activity, Apple Health) load only on iPhone */
+const IOS = Platform.OS === "ios";
+const EW: any = IOS ? require("expo-widgets") : null;
+const HW: any = IOS ? require("./widgets/HopdayWidgets") : null;
+const HK: any = IOS ? require("@kingstinct/react-native-healthkit") : null;
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -38,14 +39,14 @@ const BRIDGE = `
   }
   window.__hnReply = function(id, ok, value){ var w = waiting[id]; if (!w) return; delete waiting[id]; ok ? w.resolve(value) : w.reject(new Error(value || "failed")); };
   window.HopdayNative = {
-    platform: "ios",
+    platform: "${Platform.OS}",
     version: 3,
     /* steps walked on a day ("YYYY-MM-DD", the phone's own time zone) from Apple Health */
-    steps: function(date){ return call("steps", {date: date}); },
+    steps: ${IOS ? 'function(date){ return call("steps", {date: date}); }' : "undefined"},
     /* opens the iPhone share menu with a file (data URL: picture, CSV, PDF, calendar) */
     shareFile: function(dataUrl, name){ return call("shareFile", {dataUrl: dataUrl, name: name}); },
     /* Sign in with Apple: returns {token, nonce, name, email} for Supabase signInWithIdToken */
-    appleSignIn: function(){ return call("appleSignIn", {}); },
+    appleSignIn: ${IOS ? 'function(){ return call("appleSignIn", {}); }' : "undefined"},
     /* a small tap you can feel: "tap" | "select" | "success" | "warning" | "error" */
     haptic: function(kind){ return call("haptic", {kind: kind}).catch(function(){}); },
     /* Apple's own "Enjoying Hopday?" rating prompt (Apple decides if and when it shows) */
@@ -53,9 +54,11 @@ const BRIDGE = `
     /* opens a web page in a sheet inside the app instead of leaving to Safari */
     openLink: function(url){ return call("openLink", {url: url}); },
     /* the day for the Home/Lock Screen widget and the Live Activity: {timeline:[{at, props}], live: props|null, liveOn: bool} */
-    tripStatus: function(s){ return call("tripStatus", s || {}); }
+    tripStatus: ${IOS ? 'function(s){ return call("tripStatus", s || {}); }' : "undefined"},
+    /* Android only: asks for a phone permission before the page uses it ("location" | "camera" | "microphone") */
+    askPermission: ${IOS ? "undefined" : 'function(kind){ return call("askPermission", {kind: kind}); }'}
   };
-  var mark = function(){ if (document.documentElement) document.documentElement.classList.add("in-ios-app"); };
+  var mark = function(){ if (document.documentElement) { document.documentElement.classList.add("in-ios-app"); document.documentElement.classList.add("in-" + "${Platform.OS}" + "-native"); } };
   mark(); document.addEventListener("DOMContentLoaded", mark);
   try { window.dispatchEvent(new Event("hopday-native")); } catch(e) {}
 })();
@@ -106,6 +109,8 @@ const clean = (p: any): DayProps => ({
 });
 let lastLive = "";
 async function tripStatus(data: any) {
+  if (!IOS) return "none";
+  const { TodayWidget, DayActivity } = HW; const { after } = EW;
   const timeline = Array.isArray(data?.timeline) ? data.timeline.slice(0, 40) : [];
   if (timeline.length) TodayWidget.updateTimeline(timeline.map((e: any) => ({ date: new Date(Number(e.at) || Date.now()), props: clean(e.props) })));
   else TodayWidget.updateSnapshot(clean(data?.now || {}));
@@ -127,6 +132,8 @@ async function tripStatus(data: any) {
 
 let healthAsked = false;
 async function stepsFor(date: string): Promise<number> {
+  if (!IOS) throw new Error("Steps aren't available on this phone");
+  const { isHealthDataAvailable, requestAuthorization, queryStatisticsForQuantity } = HK;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("bad date");
   if (!(await isHealthDataAvailable())) throw new Error("Health isn't available on this device");
   if (!healthAsked) {
@@ -181,8 +188,32 @@ async function appleSignIn() {
   }
 }
 
+/* Android asks for location, camera and microphone at the moment the page first needs them */
+const PERM: Record<string, string[]> = {
+  location: [PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION, PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION],
+  camera: [PermissionsAndroid.PERMISSIONS.CAMERA],
+  microphone: [PermissionsAndroid.PERMISSIONS.RECORD_AUDIO],
+};
+async function askPermission(kind: string): Promise<boolean> {
+  if (IOS) return true;
+  const list = PERM[kind];
+  if (!list) throw new Error("unknown permission");
+  const res = await PermissionsAndroid.requestMultiple(list as any);
+  return list.some((p) => res[p as keyof typeof res] === PermissionsAndroid.RESULTS.GRANTED);
+}
+
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <Hopday />
+    </SafeAreaProvider>
+  );
+}
+
+function Hopday() {
+  const insets = useSafeAreaInsets();
   const web = useRef<WebView>(null);
+  const canGoBack = useRef(false);
   const [uri, setUri] = useState(HOME);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
@@ -190,6 +221,16 @@ export default function App() {
   useEffect(() => {
     const t = setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 4000);
     return () => clearTimeout(t);
+  }, []);
+
+  /* Android back button: go back inside Hopday first, close the app only on the first page */
+  useEffect(() => {
+    if (IOS) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (canGoBack.current) { web.current?.goBack(); return true; }
+      return false;
+    });
+    return () => sub.remove();
   }, []);
 
   const reply = (id: number, ok: boolean, value: unknown) => {
@@ -206,6 +247,7 @@ export default function App() {
       else if (msg.type === "askReview") reply(msg.id, true, await askReview());
       else if (msg.type === "tripStatus") reply(msg.id, true, await tripStatus(msg.data));
       else if (msg.type === "openLink") reply(msg.id, true, await openLink(String(msg.data.url || "")));
+      else if (msg.type === "askPermission") reply(msg.id, true, await askPermission(String(msg.data.kind || "")));
       else if (msg.type === "shareFile") reply(msg.id, true, await shareFile(msg.data.dataUrl, msg.data.name));
       else reply(msg.id, false, "unknown");
     } catch (err: any) {
@@ -246,7 +288,7 @@ export default function App() {
   }, [signIn]);
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, IOS ? null : { paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}>
       <StatusBar barStyle="light-content" />
       {failed ? (
         <View style={styles.center}>
@@ -265,6 +307,11 @@ export default function App() {
         injectedJavaScript={BRIDGE}
         onMessage={onMessage}
         onShouldStartLoadWithRequest={onShouldStart}
+        onNavigationStateChange={(s) => { canGoBack.current = s.canGoBack; }}
+        geolocationEnabled
+        setSupportMultipleWindows={false}
+        allowFileAccess={false}
+        textZoom={100}
         showsVerticalScrollIndicator={false}
         showsHorizontalScrollIndicator={false}
         onLoadEnd={() => { setReady(true); SplashScreen.hideAsync().catch(() => {}); }}
