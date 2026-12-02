@@ -18,6 +18,8 @@ const IOS = Platform.OS === "ios";
 const EW: any = IOS ? require("expo-widgets") : null;
 const HW: any = IOS ? require("./widgets/HopdayWidgets") : null;
 const HK: any = IOS ? require("@kingstinct/react-native-healthkit") : null;
+/* Android: steps come from Health Connect (built into Android 14+, an app from Google Play on older phones) */
+const HC: any = IOS ? null : require("react-native-health-connect");
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -41,8 +43,8 @@ const BRIDGE = `
   window.HopdayNative = {
     platform: "${Platform.OS}",
     version: 3,
-    /* steps walked on a day ("YYYY-MM-DD", the phone's own time zone) from Apple Health */
-    steps: ${IOS ? 'function(date){ return call("steps", {date: date}); }' : "undefined"},
+    /* steps walked on a day ("YYYY-MM-DD", the phone's own time zone) from Apple Health (iPhone) or Health Connect (Android) */
+    steps: function(date){ return call("steps", {date: date}); },
     /* opens the iPhone share menu with a file (data URL: picture, CSV, PDF, calendar) */
     shareFile: function(dataUrl, name){ return call("shareFile", {dataUrl: dataUrl, name: name}); },
     /* Sign in with Apple: returns {token, nonce, name, email} for Supabase signInWithIdToken */
@@ -131,8 +133,28 @@ async function tripStatus(data: any) {
 }
 
 let healthAsked = false;
+let hcReady = false;
+async function stepsAndroid(date: string): Promise<number> {
+  const { getSdkStatus, initialize, requestPermission, getGrantedPermissions, aggregateRecord, SdkAvailabilityStatus } = HC;
+  const st = await getSdkStatus();
+  if (st === SdkAvailabilityStatus.SDK_UNAVAILABLE) throw new Error("Health Connect isn't available on this phone");
+  if (st === SdkAvailabilityStatus.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED) {
+    Linking.openURL("market://details?id=com.google.android.apps.healthdata&url=healthconnect%3A%2F%2Fonboarding").catch(() => {});
+    throw new Error("Install or update Health Connect to see your steps");
+  }
+  if (!hcReady) { hcReady = await initialize(); if (!hcReady) throw new Error("Health Connect isn't available on this phone"); }
+  const has = (l: any[]) => (l || []).some((p) => p.recordType === "Steps" && p.accessType === "read");
+  if (!has(await getGrantedPermissions())) {
+    if (!healthAsked) { healthAsked = true; await requestPermission([{ accessType: "read", recordType: "Steps" }]); }
+    if (!has(await getGrantedPermissions())) throw new Error("Steps permission not given");
+  }
+  const { start, end } = dayRange(date);
+  const r = await aggregateRecord({ recordType: "Steps", timeRangeFilter: { operator: "between", startTime: start.toISOString(), endTime: end.toISOString() } });
+  return Math.round(r?.COUNT_TOTAL ?? 0);
+}
 async function stepsFor(date: string): Promise<number> {
-  if (!IOS) throw new Error("Steps aren't available on this phone");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("bad date");
+  if (!IOS) return stepsAndroid(date);
   const { isHealthDataAvailable, requestAuthorization, queryStatisticsForQuantity } = HK;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("bad date");
   if (!(await isHealthDataAvailable())) throw new Error("Health isn't available on this device");
@@ -221,6 +243,15 @@ function Hopday() {
   useEffect(() => {
     const t = setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 4000);
     return () => clearTimeout(t);
+  }, []);
+
+  /* Android: a hopday.app link that opened the app (also the privacy policy from the Health Connect permission screen) */
+  useEffect(() => {
+    if (IOS) return;
+    const open = (u?: string | null) => { if (u && /^https:\/\/(www\.)?hopday\.app(\/|$)/i.test(u)) setUri(u); };
+    Linking.getInitialURL().then(open).catch(() => {});
+    const sub = Linking.addEventListener("url", (e) => open(e.url));
+    return () => sub.remove();
   }, []);
 
   /* Android back button: go back inside Hopday first, close the app only on the first page */
