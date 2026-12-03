@@ -24,7 +24,7 @@ const HC: any = IOS ? null : require("react-native-health-connect");
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const HOME = "https://hopday.app/";
-const HOSTS = ["hopday.app", "www.hopday.app", "trips.uniforms-udc.com"];
+const HOSTS = ["hopday.app", "www.hopday.app"];
 const AUTH_CALLBACK = "hopday://auth";
 const NAVY = "#14213D";
 
