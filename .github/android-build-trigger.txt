@@ -1,1 +1,1 @@
-Android build with Health Connect steps 2026-12-02T10:53:18Z
+Android build 2026-12-05: version 1.1.1, speech recognition
