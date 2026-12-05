@@ -3,7 +3,7 @@
     "name": "Hopday",
     "slug": "hopday",
     "scheme": "hopday",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -125,6 +125,16 @@
               },
               "android": null
             }
+          ]
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Hopday uses the microphone when you ask the trip assistant something by voice.",
+          "speechRecognitionPermission": "Hopday turns what you say into text when you ask the trip assistant by voice.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
           ]
         }
       ]

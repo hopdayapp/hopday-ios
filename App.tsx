@@ -11,6 +11,7 @@ import * as AppleAuthentication from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
 import * as Haptics from "expo-haptics";
 import * as StoreReview from "expo-store-review";
+import { ExpoSpeechRecognitionModule } from "expo-speech-recognition";
 import type { DayProps } from "./widgets/HopdayWidgets";
 
 /* iPhone-only parts (Home Screen widgets, Live Activity, Apple Health) load only on iPhone */
@@ -22,6 +23,9 @@ const HK: any = IOS ? require("@kingstinct/react-native-healthkit") : null;
 const HC: any = IOS ? null : require("react-native-health-connect");
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+/* Speech to text with the phone's own recogniser (Apple / Google): the web page's speech API is blocked inside apps */
+const SPEECH_OK = (() => { try { return !!ExpoSpeechRecognitionModule.isRecognitionAvailable(); } catch { return false; } })();
 
 const HOME = "https://hopday.app/";
 const HOSTS = ["hopday.app", "www.hopday.app"];
@@ -42,7 +46,8 @@ const BRIDGE = `
   window.__hnReply = function(id, ok, value){ var w = waiting[id]; if (!w) return; delete waiting[id]; ok ? w.resolve(value) : w.reject(new Error(value || "failed")); };
   window.HopdayNative = {
     platform: "${Platform.OS}",
-    version: 3,
+    version: 4,
+    speech: ${SPEECH_OK},
     /* steps walked on a day ("YYYY-MM-DD", the phone's own time zone) from Apple Health (iPhone) or Health Connect (Android) */
     steps: function(date){ return call("steps", {date: date}); },
     /* opens the iPhone share menu with a file (data URL: picture, CSV, PDF, calendar) */
@@ -60,6 +65,44 @@ const BRIDGE = `
     /* Android only: asks for a phone permission before the page uses it ("location" | "camera" | "microphone") */
     askPermission: ${IOS ? "undefined" : 'function(kind){ return call("askPermission", {kind: kind}); }'}
   };
+  /* the page's SpeechRecognition, answered by the phone's own recogniser */
+  if (${SPEECH_OK}) {
+    var cur = null, finals = [];
+    var fire = function(s, name, ev){ ev = ev || {}; ev.type = name; var h = s["on" + name]; if (h) { try { h.call(s, ev); } catch(e) {} } };
+    var NSR = function(){ this.lang = ""; this.interimResults = false; this.continuous = false; this.maxAlternatives = 1; };
+    NSR.prototype.start = function(){
+      var s = this; cur = s; finals = [];
+      call("speechStart", {lang: s.lang || "", interim: !!s.interimResults, continuous: !!s.continuous}).catch(function(e){
+        if (cur !== s) return; cur = null;
+        fire(s, "error", {error: /denied|not-allowed/i.test(String(e && e.message)) ? "not-allowed" : "audio-capture", message: String(e && e.message || "")});
+        fire(s, "end");
+      });
+    };
+    NSR.prototype.stop = function(){ call("speechStop", {}).catch(function(){}); };
+    NSR.prototype.abort = function(){ call("speechAbort", {}).catch(function(){}); };
+    NSR.prototype.addEventListener = function(){};
+    NSR.prototype.removeEventListener = function(){};
+    var res = function(t, fin){ var r = [{transcript: t, confidence: 1}]; r.isFinal = fin; r.item = function(i){ return r[i]; }; return r; };
+    window.__hnSpeech = function(type, p){
+      var s = cur; if (!s) return;
+      if (type === "result") {
+        var t = (p && p.results && p.results[0] && p.results[0].transcript) || "";
+        var list = finals.map(function(x){ return res(x, true); }), idx = finals.length;
+        if (p && p.isFinal) { finals.push(t); list.push(res(t, true)); }
+        else if (s.interimResults) list.push(res(t, false));
+        else return;
+        list.item = function(i){ return list[i]; };
+        fire(s, "result", {resultIndex: idx, results: list});
+      } else if (type === "error") {
+        fire(s, "error", {error: (p && p.error) || "audio-capture", message: (p && p.message) || ""});
+      } else if (type === "end") {
+        cur = null; fire(s, "end");
+      } else {
+        fire(s, type);
+      }
+    };
+    window.SpeechRecognition = NSR; window.webkitSpeechRecognition = NSR;
+  }
   var mark = function(){ if (document.documentElement) { document.documentElement.classList.add("in-ios-app"); document.documentElement.classList.add("in-" + "${Platform.OS}" + "-native"); } };
   mark(); document.addEventListener("DOMContentLoaded", mark);
   try { window.dispatchEvent(new Event("hopday-native")); } catch(e) {}
@@ -224,6 +267,20 @@ async function askPermission(kind: string): Promise<boolean> {
   return list.some((p) => res[p as keyof typeof res] === PermissionsAndroid.RESULTS.GRANTED);
 }
 
+async function speechStart(d: any) {
+  if (!SPEECH_OK) throw new Error("not available");
+  const perm = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+  if (!perm.granted) throw new Error("not-allowed: permission denied");
+  ExpoSpeechRecognitionModule.start({
+    lang: String(d?.lang || "en-US"),
+    interimResults: !!d?.interim,
+    continuous: !!d?.continuous,
+    addsPunctuation: true,
+    maxAlternatives: 1,
+  });
+  return true;
+}
+
 export default function App() {
   return (
     <SafeAreaProvider>
@@ -268,6 +325,23 @@ function Hopday() {
     web.current?.injectJavaScript(`window.__hnReply(${id}, ${ok}, ${JSON.stringify(value ?? null)}); true;`);
   };
 
+  /* the phone's recogniser reports back to the page's SpeechRecognition */
+  useEffect(() => {
+    if (!SPEECH_OK) return;
+    const send = (type: string, payload?: unknown) =>
+      web.current?.injectJavaScript(`window.__hnSpeech && window.__hnSpeech(${JSON.stringify(type)}, ${JSON.stringify(payload ?? null)}); true;`);
+    const subs = [
+      ExpoSpeechRecognitionModule.addListener("start", () => send("start")),
+      ExpoSpeechRecognitionModule.addListener("audiostart", () => send("audiostart")),
+      ExpoSpeechRecognitionModule.addListener("speechstart", () => send("speechstart")),
+      ExpoSpeechRecognitionModule.addListener("result", (ev) => send("result", { isFinal: ev.isFinal, results: (ev.results || []).slice(0, 1).map((r) => ({ transcript: r.transcript })) })),
+      ExpoSpeechRecognitionModule.addListener("nomatch", () => send("nomatch")),
+      ExpoSpeechRecognitionModule.addListener("error", (ev) => send("error", { error: ev.error, message: ev.message })),
+      ExpoSpeechRecognitionModule.addListener("end", () => send("end")),
+    ];
+    return () => subs.forEach((x) => x.remove());
+  }, []);
+
   const onMessage = useCallback(async (e: WebViewMessageEvent) => {
     let msg: { id: number; type: string; data: any };
     try { msg = JSON.parse(e.nativeEvent.data); } catch { return; }
@@ -279,6 +353,9 @@ function Hopday() {
       else if (msg.type === "tripStatus") reply(msg.id, true, await tripStatus(msg.data));
       else if (msg.type === "openLink") reply(msg.id, true, await openLink(String(msg.data.url || "")));
       else if (msg.type === "askPermission") reply(msg.id, true, await askPermission(String(msg.data.kind || "")));
+      else if (msg.type === "speechStart") reply(msg.id, true, await speechStart(msg.data));
+      else if (msg.type === "speechStop") { ExpoSpeechRecognitionModule.stop(); reply(msg.id, true, true); }
+      else if (msg.type === "speechAbort") { ExpoSpeechRecognitionModule.abort(); reply(msg.id, true, true); }
       else if (msg.type === "shareFile") reply(msg.id, true, await shareFile(msg.data.dataUrl, msg.data.name));
       else reply(msg.id, false, "unknown");
     } catch (err: any) {
