@@ -25,7 +25,7 @@ const HC: any = IOS ? null : require("react-native-health-connect");
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 /* Speech to text with the phone's own recogniser (Apple / Google): the web page's speech API is blocked inside apps */
-const SPEECH_OK = (() => { try { return !!ExpoSpeechRecognitionModule.isRecognitionAvailable(); } catch { return false; } })();
+const SPEECH_OK = (() => { try { return IOS ? !!ExpoSpeechRecognitionModule : !!ExpoSpeechRecognitionModule.isRecognitionAvailable(); } catch { return false; } })();
 
 const HOME = "https://hopday.app/";
 const HOSTS = ["hopday.app", "www.hopday.app"];
@@ -101,7 +101,9 @@ const BRIDGE = `
         fire(s, type);
       }
     };
-    window.SpeechRecognition = NSR; window.webkitSpeechRecognition = NSR;
+    try { Object.defineProperty(window, "SpeechRecognition", {value: NSR, writable: true, configurable: true}); } catch(e) { window.SpeechRecognition = NSR; }
+    try { Object.defineProperty(window, "webkitSpeechRecognition", {value: NSR, writable: true, configurable: true}); } catch(e) { window.webkitSpeechRecognition = NSR; }
+    if (window.HopdayNative) window.HopdayNative.Speech = NSR;
   }
   var mark = function(){ if (document.documentElement) { document.documentElement.classList.add("in-ios-app"); document.documentElement.classList.add("in-" + "${Platform.OS}" + "-native"); } };
   mark(); document.addEventListener("DOMContentLoaded", mark);
@@ -267,16 +269,20 @@ async function askPermission(kind: string): Promise<boolean> {
   return list.some((p) => res[p as keyof typeof res] === PermissionsAndroid.RESULTS.GRANTED);
 }
 
+let lastText = "", sentFinal = false;
 async function speechStart(d: any) {
   if (!SPEECH_OK) throw new Error("not available");
   const perm = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
   if (!perm.granted) throw new Error("not-allowed: permission denied");
+  lastText = ""; sentFinal = false;
   ExpoSpeechRecognitionModule.start({
     lang: String(d?.lang || "en-US"),
-    interimResults: !!d?.interim,
+    interimResults: true,
     continuous: !!d?.continuous,
     addsPunctuation: true,
     maxAlternatives: 1,
+    iosTaskHint: "dictation",
+    iosCategory: { category: "playAndRecord", categoryOptions: ["defaultToSpeaker", "allowBluetooth"], mode: "measurement" },
   });
   return true;
 }
@@ -334,10 +340,10 @@ function Hopday() {
       ExpoSpeechRecognitionModule.addListener("start", () => send("start")),
       ExpoSpeechRecognitionModule.addListener("audiostart", () => send("audiostart")),
       ExpoSpeechRecognitionModule.addListener("speechstart", () => send("speechstart")),
-      ExpoSpeechRecognitionModule.addListener("result", (ev) => send("result", { isFinal: ev.isFinal, results: (ev.results || []).slice(0, 1).map((r) => ({ transcript: r.transcript })) })),
+      ExpoSpeechRecognitionModule.addListener("result", (ev) => { const t = (ev.results && ev.results[0] && ev.results[0].transcript) || ""; if (t) lastText = t; if (ev.isFinal) sentFinal = true; send("result", { isFinal: ev.isFinal, results: [{ transcript: t }] }); }),
       ExpoSpeechRecognitionModule.addListener("nomatch", () => send("nomatch")),
       ExpoSpeechRecognitionModule.addListener("error", (ev) => send("error", { error: ev.error, message: ev.message })),
-      ExpoSpeechRecognitionModule.addListener("end", () => send("end")),
+      ExpoSpeechRecognitionModule.addListener("end", () => { if (!sentFinal && lastText) send("result", { isFinal: true, results: [{ transcript: lastText }] }); sentFinal = true; send("end"); }),
     ];
     return () => subs.forEach((x) => x.remove());
   }, []);

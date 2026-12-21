@@ -1,1 +1,1 @@
-build requested 2026-12-05: version 1.1.1, assistant mic uses the phone's own speech recognition
+build requested 2026-12-21: version 1.1.2, mic: speech engine always on, explicit override, final text on end
