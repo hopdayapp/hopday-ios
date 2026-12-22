@@ -12,6 +12,7 @@ import * as Crypto from "expo-crypto";
 import * as Haptics from "expo-haptics";
 import * as StoreReview from "expo-store-review";
 import { ExpoSpeechRecognitionModule } from "expo-speech-recognition";
+import * as Notifications from "expo-notifications";
 import type { DayProps } from "./widgets/HopdayWidgets";
 
 /* iPhone-only parts (Home Screen widgets, Live Activity, Apple Health) load only on iPhone */
@@ -46,7 +47,7 @@ const BRIDGE = `
   window.__hnReply = function(id, ok, value){ var w = waiting[id]; if (!w) return; delete waiting[id]; ok ? w.resolve(value) : w.reject(new Error(value || "failed")); };
   window.HopdayNative = {
     platform: "${Platform.OS}",
-    version: 4,
+    version: 5,
     speech: ${SPEECH_OK},
     /* steps walked on a day ("YYYY-MM-DD", the phone's own time zone) from Apple Health (iPhone) or Health Connect (Android) */
     steps: function(date){ return call("steps", {date: date}); },
@@ -58,6 +59,8 @@ const BRIDGE = `
     haptic: function(kind){ return call("haptic", {kind: kind}).catch(function(){}); },
     /* Apple's own "Enjoying Hopday?" rating prompt (Apple decides if and when it shows) */
     askReview: function(){ return call("askReview", {}); },
+    /* push notifications: status() -> {status, canAsk}; register(ask) -> {status, token} (token = Expo push token) */
+    push: { status: function(){ return call("pushStatus", {}); }, register: function(ask){ return call("pushRegister", {ask: !!ask}); } },
     /* opens a web page in a sheet inside the app instead of leaving to Safari */
     openLink: function(url){ return call("openLink", {url: url}); },
     /* the day for the Home/Lock Screen widget and the Live Activity: {timeline:[{at, props}], live: props|null, liveOn: bool} */
@@ -126,6 +129,29 @@ async function haptic(kind: string) {
   if (kind === "select") return Haptics.selectionAsync();
   return Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 }
+
+/* ---- Push notifications (Expo Push Service → Apple) ---- */
+const PROJECT_ID = "dccfb5a7-3585-4b63-8c9c-571e5645fd14";
+/* a notification that arrives while Hopday is open still shows as a banner */
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+});
+async function pushStatus() {
+  const p = await Notifications.getPermissionsAsync();
+  return { status: p.status, canAsk: p.canAskAgain !== false };
+}
+/* ask = show Apple's "Allow notifications?" if it hasn't been answered yet. Returns {status, token} */
+async function pushRegister(ask: boolean) {
+  let p = await Notifications.getPermissionsAsync();
+  if (p.status !== "granted" && ask && p.canAskAgain !== false) p = await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowBadge: true, allowSound: true } });
+  if (p.status !== "granted") return { status: p.status, token: null };
+  const t = await Notifications.getExpoPushTokenAsync({ projectId: PROJECT_ID });
+  return { status: p.status, token: t.data };
+}
+const notifUrl = (r: Notifications.NotificationResponse | null | undefined) => {
+  const u = r?.notification?.request?.content?.data?.url;
+  return typeof u === "string" && /^https:\/\/(www\.)?hopday\.app(\/|$)/i.test(u) ? u : null;
+};
 
 async function askReview() {
   if (!(await StoreReview.isAvailableAsync())) return false;
@@ -299,13 +325,23 @@ function Hopday() {
   const insets = useSafeAreaInsets();
   const web = useRef<WebView>(null);
   const canGoBack = useRef(false);
-  const [uri, setUri] = useState(HOME);
+  /* opened by tapping a notification: start on the screen it is about */
+  const [uri, setUri] = useState(() => { try { return notifUrl(Notifications.getLastNotificationResponse()) || HOME; } catch { return HOME; } });
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 4000);
     return () => clearTimeout(t);
+  }, []);
+
+  /* a tapped notification opens the screen it is about */
+  useEffect(() => {
+    const sub = Notifications.addNotificationResponseReceivedListener((r) => {
+      const u = notifUrl(r); if (!u) return;
+      if (web.current) web.current.injectJavaScript(`location.href=${JSON.stringify(u)}; true;`); else setUri(u);
+    });
+    return () => sub.remove();
   }, []);
 
   /* Android: a hopday.app link that opened the app (also the privacy policy from the Health Connect permission screen) */
@@ -356,6 +392,8 @@ function Hopday() {
       else if (msg.type === "appleSignIn") reply(msg.id, true, await appleSignIn());
       else if (msg.type === "haptic") reply(msg.id, true, await haptic(String(msg.data.kind || "tap")));
       else if (msg.type === "askReview") reply(msg.id, true, await askReview());
+      else if (msg.type === "pushStatus") reply(msg.id, true, await pushStatus());
+      else if (msg.type === "pushRegister") reply(msg.id, true, await pushRegister(!!msg.data.ask));
       else if (msg.type === "tripStatus") reply(msg.id, true, await tripStatus(msg.data));
       else if (msg.type === "openLink") reply(msg.id, true, await openLink(String(msg.data.url || "")));
       else if (msg.type === "askPermission") reply(msg.id, true, await askPermission(String(msg.data.kind || "")));
