@@ -17,7 +17,7 @@ RULES = [
     (r"Generate a new Apple Distribution Certificate\?", "y"),
     (r"Generate a new Apple Provisioning Profile\?", "y"),
     (r"Reuse this distribution certificate\?", "y"),
-    (r"(set up|enable) Push Notifications", "n"),
+    (r"(set up|enable) Push Notifications", "\x1b[B"),  # list: arrow down to "No" (the push key is linked on expo.dev)
     (r"Select a team|Which team", "\r"),
     (r"\(Y/n\)", "y"),
     (r"\(y/N\)", "n"),
@@ -25,6 +25,7 @@ RULES = [
 ]
 pats = [re.compile(p, re.I) for p, _ in RULES] + [pexpect.EOF, pexpect.TIMEOUT]
 answered = 0
+pushed = False
 while True:
     i = child.expect(pats)
     if i == len(RULES):
@@ -38,6 +39,10 @@ while True:
     answered += 1
     if answered > 40:
         print("\n::error::Too many questions; stopping to be safe."); child.terminate(force=True); sys.exit(1)
+    if ans == "\x1b[B":
+        # the push question is drawn more than once; answer it only the first time
+        if pushed: continue
+        pushed = True
     child.send(ans if ans == "\r" else ans + "\r")
 child.close()
 sys.exit(child.exitstatus or 0)
