@@ -142,6 +142,8 @@ async function pushStatus() {
 }
 /* ask = show Apple's "Allow notifications?" if it hasn't been answered yet. Returns {status, token} */
 async function pushRegister(ask: boolean) {
+  // Android 13+ only shows the permission prompt once a channel exists
+  if (!IOS) { try { await Notifications.setNotificationChannelAsync("default", { name: "Hopday", importance: Notifications.AndroidImportance.HIGH, vibrationPattern: [0, 200, 120, 200] }); } catch (_) {} }
   let p = await Notifications.getPermissionsAsync();
   if (p.status !== "granted" && ask && p.canAskAgain !== false) p = await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowBadge: true, allowSound: true } });
   if (p.status !== "granted") return { status: p.status, token: null };

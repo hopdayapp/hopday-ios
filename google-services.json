@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1048080904632",
+    "project_id": "hopday-76623",
+    "storage_bucket": "hopday-76623.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1048080904632:android:d8a6908d7a6c34562d5f4d",
+        "android_client_info": {
+          "package_name": "com.uniformsudc.hopday"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCI-zsRP85UVOi0DjtiCwWBwQ1djDy741g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
