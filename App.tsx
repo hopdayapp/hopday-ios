@@ -13,6 +13,8 @@ import * as Haptics from "expo-haptics";
 import * as StoreReview from "expo-store-review";
 import { ExpoSpeechRecognitionModule } from "expo-speech-recognition";
 import * as Notifications from "expo-notifications";
+import * as Location from "expo-location";
+import * as TaskManager from "expo-task-manager";
 import type { DayProps } from "./widgets/HopdayWidgets";
 
 /* iPhone-only parts (Home Screen widgets, Live Activity, Apple Health) load only on iPhone */
@@ -24,6 +26,48 @@ const HK: any = IOS ? require("@kingstinct/react-native-healthkit") : null;
 const HC: any = IOS ? null : require("react-native-health-connect");
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+/* Location in the background (only if the traveller turns it on in Hopday, and the page only starts it during a trip):
+   every few minutes or 150 m the phone sends where it is, so the "time to leave" notice counts from there.
+   The key is random and saved by the page on this phone's push_tokens row; the server deletes locations after 6 hours. */
+const BG_TASK = "hopday-bg-location";
+const LOC_URL = "https://yonkisqhwyquydvjjwqq.supabase.co/functions/v1/loc";
+const keyFile = () => new File(Paths.document, "bgloc-key.txt");
+const readKey = () => { try { const f = keyFile(); return f.exists ? f.textSync().trim() : ""; } catch { return ""; } };
+const writeKey = (k: string) => { try { const f = keyFile(); if (!f.exists) f.create(); f.write(k); } catch {} };
+TaskManager.defineTask(BG_TASK, async ({ data, error }: any) => {
+  if (error) return;
+  const locs = data?.locations; if (!Array.isArray(locs) || !locs.length) return;
+  const l = locs[locs.length - 1], k = readKey(); if (!/^[0-9a-f]{32}$/.test(k)) return;
+  try {
+    const r = await fetch(LOC_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k, lat: l.coords.latitude, lng: l.coords.longitude, acc: l.coords.accuracy }) });
+    const j = await r.json().catch(() => ({}));
+    if (j && j.stop) await Location.stopLocationUpdatesAsync(BG_TASK).catch(() => {});
+  } catch {}
+});
+const bgRunning = () => Location.hasStartedLocationUpdatesAsync(BG_TASK).catch(() => false);
+async function bgLocStatus() {
+  const fg = await Location.getForegroundPermissionsAsync(), bg = await Location.getBackgroundPermissionsAsync();
+  return { always: bg.status === "granted", denied: fg.status === "denied" || (bg.status === "denied" && bg.canAskAgain === false), running: await bgRunning() };
+}
+async function bgLocStart(o: any) {
+  const k = String(o?.key || ""); if (!/^[0-9a-f]{32}$/.test(k)) throw new Error("bad key");
+  let fg = await Location.getForegroundPermissionsAsync();
+  if (fg.status !== "granted" && o?.ask) fg = await Location.requestForegroundPermissionsAsync();
+  if (fg.status !== "granted") return { always: false, running: false };
+  let bg = await Location.getBackgroundPermissionsAsync();
+  if (bg.status !== "granted" && o?.ask) bg = await Location.requestBackgroundPermissionsAsync();
+  if (bg.status !== "granted") return { always: false, running: false };
+  writeKey(k);
+  if (!(await bgRunning())) await Location.startLocationUpdatesAsync(BG_TASK, {
+    accuracy: Location.Accuracy.Balanced, distanceInterval: 150, timeInterval: 5 * 60e3,
+    deferredUpdatesInterval: 5 * 60e3, deferredUpdatesDistance: 150, pausesUpdatesAutomatically: true,
+    activityType: Location.ActivityType.Other, showsBackgroundLocationIndicator: false,
+    foregroundService: { notificationTitle: String(o?.title || "Hopday").slice(0, 60), notificationBody: String(o?.body || "").slice(0, 120), notificationColor: "#FFB020" },
+  });
+  return { always: true, running: true };
+}
+async function bgLocStop() { if (await bgRunning()) await Location.stopLocationUpdatesAsync(BG_TASK); return true; }
 
 /* Speech to text with the phone's own recogniser (Apple / Google): the web page's speech API is blocked inside apps */
 const SPEECH_OK = (() => { try { return IOS ? !!ExpoSpeechRecognitionModule : !!ExpoSpeechRecognitionModule.isRecognitionAvailable(); } catch { return false; } })();
@@ -47,7 +91,7 @@ const BRIDGE = `
   window.__hnReply = function(id, ok, value){ var w = waiting[id]; if (!w) return; delete waiting[id]; ok ? w.resolve(value) : w.reject(new Error(value || "failed")); };
   window.HopdayNative = {
     platform: "${Platform.OS}",
-    version: 5,
+    version: 6,
     speech: ${SPEECH_OK},
     /* steps walked on a day ("YYYY-MM-DD", the phone's own time zone) from Apple Health (iPhone) or Health Connect (Android) */
     steps: function(date){ return call("steps", {date: date}); },
@@ -65,6 +109,8 @@ const BRIDGE = `
     openLink: function(url){ return call("openLink", {url: url}); },
     /* the day for the Home/Lock Screen widget and the Live Activity: {timeline:[{at, props}], live: props|null, liveOn: bool} */
     tripStatus: ${IOS ? 'function(s){ return call("tripStatus", s || {}); }' : "undefined"},
+    /* optional location in the background during a trip: status() -> {always, denied, running}; start({key, ask, title, body}) -> {always, running}; stop() */
+    bgLocation: { status: function(){ return call("bgLocStatus", {}); }, start: function(o){ return call("bgLocStart", o || {}); }, stop: function(){ return call("bgLocStop", {}); } },
     /* Android only: asks for a phone permission before the page uses it ("location" | "camera" | "microphone") */
     askPermission: ${IOS ? "undefined" : 'function(kind){ return call("askPermission", {kind: kind}); }'}
   };
@@ -398,6 +444,9 @@ function Hopday() {
       else if (msg.type === "pushRegister") reply(msg.id, true, await pushRegister(!!msg.data.ask));
       else if (msg.type === "tripStatus") reply(msg.id, true, await tripStatus(msg.data));
       else if (msg.type === "openLink") reply(msg.id, true, await openLink(String(msg.data.url || "")));
+      else if (msg.type === "bgLocStatus") reply(msg.id, true, await bgLocStatus());
+      else if (msg.type === "bgLocStart") reply(msg.id, true, await bgLocStart(msg.data));
+      else if (msg.type === "bgLocStop") reply(msg.id, true, await bgLocStop());
       else if (msg.type === "askPermission") reply(msg.id, true, await askPermission(String(msg.data.kind || "")));
       else if (msg.type === "speechStart") reply(msg.id, true, await speechStart(msg.data));
       else if (msg.type === "speechStop") { ExpoSpeechRecognitionModule.stop(); reply(msg.id, true, true); }

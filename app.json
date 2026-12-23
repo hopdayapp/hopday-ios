@@ -3,7 +3,7 @@
     "name": "Hopday",
     "slug": "hopday",
     "scheme": "hopday",
-    "version": "1.1.3",
+    "version": "1.1.4",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -25,7 +25,8 @@
         "NSPhotoLibraryUsageDescription": "Hopday opens your photos so you can add screenshots of bookings and tickets to your trip.",
         "NSMicrophoneUsageDescription": "Hopday uses the microphone when you ask the trip assistant something by voice.",
         "NSSpeechRecognitionUsageDescription": "Hopday turns what you say into text when you ask the trip assistant by voice.",
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Only if you turn on “Location in the background” in Hopday, and only during your trips: the “time to leave” notice then counts from where you are. Your location is deleted after 6 hours."
       },
       "usesAppleSignIn": true,
       "entitlements": {
@@ -143,6 +144,16 @@
         "expo-notifications",
         {
           "enableRemoteNotifications": true
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Hopday uses your location to check you in at the places on your plan and to show how long it takes to get to the next stop.",
+          "locationAlwaysAndWhenInUsePermission": "Only if you turn on “Location in the background” in Hopday, and only during your trips: the “time to leave” notice then counts from where you are. Your location is deleted after 6 hours.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
         }
       ]
     ],
