@@ -407,10 +407,11 @@ function Hopday() {
     return () => sub.remove();
   }, []);
 
-  /* Android: a hopday.app link that opened the app (also the privacy policy from the Health Connect permission screen) */
+  /* a hopday.app link that opened the app: a trip invite shared on WhatsApp, a "plan ready" link, or on Android the
+     privacy policy from the Health Connect permission screen. Open it inside the app. */
   useEffect(() => {
-    if (IOS) return;
-    const open = (u?: string | null) => { if (u && /^https:\/\/(www\.)?hopday\.app(\/|$)/i.test(u)) setUri(u); };
+    const open = (u?: string | null) => { if (!u || !/^https:\/\/(www\.)?hopday\.app(\/|$)/i.test(u)) return;
+      if (web.current) web.current.injectJavaScript(`location.href=${JSON.stringify(u)}; true;`); else setUri(u); };
     Linking.getInitialURL().then(open).catch(() => {});
     const sub = Linking.addEventListener("url", (e) => open(e.url));
     return () => sub.remove();

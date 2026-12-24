@@ -32,7 +32,11 @@
       "usesAppleSignIn": true,
       "entitlements": {
         "aps-environment": "production"
-      }
+      },
+      "associatedDomains": [
+        "applinks:hopday.app",
+        "applinks:www.hopday.app"
+      ]
     },
     "android": {
       "package": "com.uniformsudc.hopday",
@@ -63,6 +67,10 @@
             {
               "scheme": "https",
               "host": "hopday.app"
+            },
+            {
+              "scheme": "https",
+              "host": "www.hopday.app"
             }
           ],
           "category": [
