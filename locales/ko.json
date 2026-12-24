@@ -1,0 +1,10 @@
+{
+ "NSLocationWhenInUseUsageDescription": "Hopday는 일정 속 장소에 도착했는지 확인하고 다음 장소까지 걸리는 시간을 보여 주기 위해 위치를 사용해요.",
+ "NSLocationAlwaysAndWhenInUseUsageDescription": "Hopday에서 '백그라운드 위치'를 켠 경우에만, 여행 중에만 사용해요. '출발할 시간' 알림을 현재 위치에서 계산해요. 위치는 6시간 후 삭제돼요.",
+ "NSCameraUsageDescription": "Hopday는 티켓이나 예약을 촬영해 여행에 추가할 수 있도록 카메라를 사용해요.",
+ "NSPhotoLibraryUsageDescription": "Hopday는 예약과 티켓 스크린샷을 여행에 추가할 수 있도록 사진을 열어요.",
+ "NSMicrophoneUsageDescription": "여행 도우미에게 음성으로 물어볼 때 Hopday가 마이크를 사용해요.",
+ "NSSpeechRecognitionUsageDescription": "여행 도우미에게 음성으로 물어볼 때 Hopday가 말한 내용을 텍스트로 바꿔요.",
+ "NSHealthShareUsageDescription": "Hopday는 여행 날마다 얼마나 걸었는지 보여 주기 위해 걸음 수를 읽어요.",
+ "NSHealthUpdateUsageDescription": "Hopday는 건강 앱에 절대 기록하지 않아요. 여행 날마다 얼마나 걸었는지 보여 주기 위해 걸음 수만 읽어요."
+}

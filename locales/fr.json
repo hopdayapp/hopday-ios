@@ -1,0 +1,10 @@
+{
+ "NSLocationWhenInUseUsageDescription": "Hopday utilise ta position pour t’enregistrer aux lieux de ton plan et montrer combien de temps il faut jusqu’à la prochaine étape.",
+ "NSLocationAlwaysAndWhenInUseUsageDescription": "Seulement si tu actives « Position en arrière-plan » dans Hopday, et seulement pendant tes voyages : l’alerte « heure de partir » compte alors depuis l’endroit où tu es. Ta position est effacée après 6 heures.",
+ "NSCameraUsageDescription": "Hopday utilise l’appareil photo pour que tu puisses photographier un billet ou une réservation et l’ajouter à ton voyage.",
+ "NSPhotoLibraryUsageDescription": "Hopday ouvre tes photos pour que tu puisses ajouter des captures de réservations et de billets à ton voyage.",
+ "NSMicrophoneUsageDescription": "Hopday utilise le micro quand tu poses une question à voix haute à l’assistant de voyage.",
+ "NSSpeechRecognitionUsageDescription": "Hopday transforme ce que tu dis en texte quand tu parles à l’assistant de voyage.",
+ "NSHealthShareUsageDescription": "Hopday lit tes pas pour montrer la distance parcourue chaque jour du voyage.",
+ "NSHealthUpdateUsageDescription": "Hopday n’écrit jamais dans Santé. Il lit seulement tes pas pour montrer la distance parcourue chaque jour du voyage."
+}

@@ -1,0 +1,10 @@
+{
+ "NSLocationWhenInUseUsageDescription": "يستخدم Hopday موقعك لتسجيل وصولك إلى أماكن خطتك وإظهار الوقت اللازم للوصول إلى المحطة التالية.",
+ "NSLocationAlwaysAndWhenInUseUsageDescription": "فقط إذا فعّلت «الموقع في الخلفية» في Hopday، وأثناء رحلاتك فقط: يُحسب تنبيه «حان وقت الذهاب» من مكانك. يُحذف موقعك بعد 6 ساعات.",
+ "NSCameraUsageDescription": "يستخدم Hopday الكاميرا لتتمكن من تصوير تذكرة أو حجز وإضافته إلى رحلتك.",
+ "NSPhotoLibraryUsageDescription": "يفتح Hopday صورك لتتمكن من إضافة لقطات شاشة للحجوزات والتذاكر إلى رحلتك.",
+ "NSMicrophoneUsageDescription": "يستخدم Hopday الميكروفون عندما تسأل مساعد الرحلة بصوتك.",
+ "NSSpeechRecognitionUsageDescription": "يحوّل Hopday ما تقوله إلى نص عندما تسأل مساعد الرحلة بصوتك.",
+ "NSHealthShareUsageDescription": "يقرأ Hopday خطواتك ليُظهر المسافة التي مشيتها في كل يوم من رحلتك.",
+ "NSHealthUpdateUsageDescription": "لا يكتب Hopday أبدًا في تطبيق الصحة. يقرأ خطواتك فقط ليُظهر المسافة التي مشيتها في كل يوم من رحلتك."
+}

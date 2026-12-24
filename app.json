@@ -3,7 +3,7 @@
     "name": "Hopday",
     "slug": "hopday",
     "scheme": "hopday",
-    "version": "1.1.4",
+    "version": "1.1.5",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -26,7 +26,8 @@
         "NSMicrophoneUsageDescription": "Hopday uses the microphone when you ask the trip assistant something by voice.",
         "NSSpeechRecognitionUsageDescription": "Hopday turns what you say into text when you ask the trip assistant by voice.",
         "ITSAppUsesNonExemptEncryption": false,
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "Only if you turn on “Location in the background” in Hopday, and only during your trips: the “time to leave” notice then counts from where you are. Your location is deleted after 6 hours."
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Only if you turn on “Location in the background” in Hopday, and only during your trips: the “time to leave” notice then counts from where you are. Your location is deleted after 6 hours.",
+        "CFBundleAllowMixedLocalizations": true
       },
       "usesAppleSignIn": true,
       "entitlements": {
@@ -162,6 +163,22 @@
       "eas": {
         "projectId": "dccfb5a7-3585-4b63-8c9c-571e5645fd14"
       }
+    },
+    "locales": {
+      "es": "./locales/es.json",
+      "de": "./locales/de.json",
+      "fr": "./locales/fr.json",
+      "it": "./locales/it.json",
+      "pt": "./locales/pt.json",
+      "nl": "./locales/nl.json",
+      "pl": "./locales/pl.json",
+      "tr": "./locales/tr.json",
+      "ja": "./locales/ja.json",
+      "zh-Hans": "./locales/zh-Hans.json",
+      "ko": "./locales/ko.json",
+      "ar": "./locales/ar.json",
+      "hi": "./locales/hi.json",
+      "ru": "./locales/ru.json"
     }
   }
 }

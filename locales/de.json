@@ -1,0 +1,10 @@
+{
+ "NSLocationWhenInUseUsageDescription": "Hopday nutzt deinen Standort, um dich an den Orten deines Plans einzuchecken und zu zeigen, wie lange du bis zum nächsten Halt brauchst.",
+ "NSLocationAlwaysAndWhenInUseUsageDescription": "Nur wenn du in Hopday „Standort im Hintergrund“ einschaltest, und nur während deiner Reisen: Dann rechnet der Hinweis „Zeit zum Aufbrechen“ von deinem Standort aus. Dein Standort wird nach 6 Stunden gelöscht.",
+ "NSCameraUsageDescription": "Hopday nutzt die Kamera, damit du ein Ticket oder eine Buchung fotografieren und zu deiner Reise hinzufügen kannst.",
+ "NSPhotoLibraryUsageDescription": "Hopday öffnet deine Fotos, damit du Screenshots von Buchungen und Tickets zu deiner Reise hinzufügen kannst.",
+ "NSMicrophoneUsageDescription": "Hopday nutzt das Mikrofon, wenn du den Reiseassistenten per Sprache fragst.",
+ "NSSpeechRecognitionUsageDescription": "Hopday wandelt das Gesagte in Text um, wenn du den Reiseassistenten per Sprache fragst.",
+ "NSHealthShareUsageDescription": "Hopday liest deine Schritte, um zu zeigen, wie weit du an jedem Reisetag gelaufen bist.",
+ "NSHealthUpdateUsageDescription": "Hopday schreibt nie in Health. Es liest nur deine Schritte, um zu zeigen, wie weit du an jedem Reisetag gelaufen bist."
+}

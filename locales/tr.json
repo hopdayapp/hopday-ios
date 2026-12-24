@@ -1,0 +1,10 @@
+{
+ "NSLocationWhenInUseUsageDescription": "Hopday, plandaki yerlere vardığını işaretlemek ve bir sonraki durağa ne kadar süreceğini göstermek için konumunu kullanır.",
+ "NSLocationAlwaysAndWhenInUseUsageDescription": "Yalnızca Hopday'de “Arka planda konum”u açarsan ve yalnızca seyahatlerinde: “yola çıkma zamanı” bildirimi bulunduğun yerden hesaplanır. Konumun 6 saat sonra silinir.",
+ "NSCameraUsageDescription": "Hopday, bir bileti veya rezervasyonu fotoğraflayıp seyahatine ekleyebilmen için kamerayı kullanır.",
+ "NSPhotoLibraryUsageDescription": "Hopday, rezervasyon ve bilet ekran görüntülerini seyahatine ekleyebilmen için fotoğraflarını açar.",
+ "NSMicrophoneUsageDescription": "Hopday, seyahat asistanına sesle bir şey sorduğunda mikrofonu kullanır.",
+ "NSSpeechRecognitionUsageDescription": "Hopday, seyahat asistanına sesle sorduğunda söylediklerini metne çevirir.",
+ "NSHealthShareUsageDescription": "Hopday, seyahatin her gününde ne kadar yürüdüğünü göstermek için adımlarını okur.",
+ "NSHealthUpdateUsageDescription": "Hopday Sağlık'a asla yazmaz. Yalnızca seyahatin her gününde ne kadar yürüdüğünü göstermek için adımlarını okur."
+}
