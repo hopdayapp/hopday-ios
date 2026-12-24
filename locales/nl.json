@@ -1,10 +1,12 @@
 {
- "NSLocationWhenInUseUsageDescription": "Hopday gebruikt je locatie om je in te checken op de plekken in je plan en te laten zien hoe lang je naar de volgende stop doet.",
- "NSLocationAlwaysAndWhenInUseUsageDescription": "Alleen als je ‘Locatie op de achtergrond’ aanzet in Hopday, en alleen tijdens je reizen: de melding ‘tijd om te vertrekken’ rekent dan vanaf waar je bent. Je locatie wordt na 6 uur gewist.",
- "NSCameraUsageDescription": "Hopday gebruikt de camera zodat je een ticket of boeking kunt fotograferen en aan je reis kunt toevoegen.",
- "NSPhotoLibraryUsageDescription": "Hopday opent je foto’s zodat je screenshots van boekingen en tickets aan je reis kunt toevoegen.",
- "NSMicrophoneUsageDescription": "Hopday gebruikt de microfoon als je de reisassistent iets met je stem vraagt.",
- "NSSpeechRecognitionUsageDescription": "Hopday zet wat je zegt om in tekst als je de reisassistent met je stem iets vraagt.",
- "NSHealthShareUsageDescription": "Hopday leest je stappen om te laten zien hoeveel je elke reisdag hebt gelopen.",
- "NSHealthUpdateUsageDescription": "Hopday schrijft nooit naar Gezondheid. Het leest alleen je stappen om te laten zien hoeveel je elke reisdag hebt gelopen."
+ "ios": {
+  "NSLocationWhenInUseUsageDescription": "Hopday gebruikt je locatie om je in te checken op de plekken in je plan en te laten zien hoe lang je naar de volgende stop doet.",
+  "NSLocationAlwaysAndWhenInUseUsageDescription": "Alleen als je ‘Locatie op de achtergrond’ aanzet in Hopday, en alleen tijdens je reizen: de melding ‘tijd om te vertrekken’ rekent dan vanaf waar je bent. Je locatie wordt na 6 uur gewist.",
+  "NSCameraUsageDescription": "Hopday gebruikt de camera zodat je een ticket of boeking kunt fotograferen en aan je reis kunt toevoegen.",
+  "NSPhotoLibraryUsageDescription": "Hopday opent je foto’s zodat je screenshots van boekingen en tickets aan je reis kunt toevoegen.",
+  "NSMicrophoneUsageDescription": "Hopday gebruikt de microfoon als je de reisassistent iets met je stem vraagt.",
+  "NSSpeechRecognitionUsageDescription": "Hopday zet wat je zegt om in tekst als je de reisassistent met je stem iets vraagt.",
+  "NSHealthShareUsageDescription": "Hopday leest je stappen om te laten zien hoeveel je elke reisdag hebt gelopen.",
+  "NSHealthUpdateUsageDescription": "Hopday schrijft nooit naar Gezondheid. Het leest alleen je stappen om te laten zien hoeveel je elke reisdag hebt gelopen."
+ }
 }

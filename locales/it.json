@@ -1,10 +1,12 @@
 {
- "NSLocationWhenInUseUsageDescription": "Hopday usa la tua posizione per registrare il tuo arrivo nei luoghi del piano e mostrare quanto manca alla prossima tappa.",
- "NSLocationAlwaysAndWhenInUseUsageDescription": "Solo se attivi «Posizione in background» in Hopday, e solo durante i tuoi viaggi: l’avviso «è ora di partire» conta da dove sei. La tua posizione viene cancellata dopo 6 ore.",
- "NSCameraUsageDescription": "Hopday usa la fotocamera per fotografare un biglietto o una prenotazione e aggiungerla al viaggio.",
- "NSPhotoLibraryUsageDescription": "Hopday apre le tue foto per aggiungere al viaggio screenshot di prenotazioni e biglietti.",
- "NSMicrophoneUsageDescription": "Hopday usa il microfono quando chiedi qualcosa a voce all’assistente di viaggio.",
- "NSSpeechRecognitionUsageDescription": "Hopday trasforma in testo ciò che dici quando parli all’assistente di viaggio.",
- "NSHealthShareUsageDescription": "Hopday legge i tuoi passi per mostrare quanto hai camminato ogni giorno del viaggio.",
- "NSHealthUpdateUsageDescription": "Hopday non scrive mai in Salute. Legge solo i tuoi passi per mostrare quanto hai camminato ogni giorno del viaggio."
+ "ios": {
+  "NSLocationWhenInUseUsageDescription": "Hopday usa la tua posizione per registrare il tuo arrivo nei luoghi del piano e mostrare quanto manca alla prossima tappa.",
+  "NSLocationAlwaysAndWhenInUseUsageDescription": "Solo se attivi «Posizione in background» in Hopday, e solo durante i tuoi viaggi: l’avviso «è ora di partire» conta da dove sei. La tua posizione viene cancellata dopo 6 ore.",
+  "NSCameraUsageDescription": "Hopday usa la fotocamera per fotografare un biglietto o una prenotazione e aggiungerla al viaggio.",
+  "NSPhotoLibraryUsageDescription": "Hopday apre le tue foto per aggiungere al viaggio screenshot di prenotazioni e biglietti.",
+  "NSMicrophoneUsageDescription": "Hopday usa il microfono quando chiedi qualcosa a voce all’assistente di viaggio.",
+  "NSSpeechRecognitionUsageDescription": "Hopday trasforma in testo ciò che dici quando parli all’assistente di viaggio.",
+  "NSHealthShareUsageDescription": "Hopday legge i tuoi passi per mostrare quanto hai camminato ogni giorno del viaggio.",
+  "NSHealthUpdateUsageDescription": "Hopday non scrive mai in Salute. Legge solo i tuoi passi per mostrare quanto hai camminato ogni giorno del viaggio."
+ }
 }

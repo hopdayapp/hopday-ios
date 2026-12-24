@@ -1,10 +1,12 @@
 {
- "NSLocationWhenInUseUsageDescription": "Hopday आपकी लोकेशन का इस्तेमाल प्लान की जगहों पर आपकी पहुँच दर्ज करने और अगले पड़ाव तक लगने वाला समय दिखाने के लिए करता है।",
- "NSLocationAlwaysAndWhenInUseUsageDescription": "सिर्फ़ तब, जब आप Hopday में “बैकग्राउंड में लोकेशन” चालू करें, और सिर्फ़ यात्राओं के दौरान: “निकलने का समय” सूचना आपकी जगह से गिनी जाती है। आपकी लोकेशन 6 घंटे बाद मिटा दी जाती है।",
- "NSCameraUsageDescription": "Hopday कैमरा इस्तेमाल करता है ताकि आप टिकट या बुकिंग की फ़ोटो लेकर उसे यात्रा में जोड़ सकें।",
- "NSPhotoLibraryUsageDescription": "Hopday आपकी फ़ोटो खोलता है ताकि आप बुकिंग और टिकट के स्क्रीनशॉट यात्रा में जोड़ सकें।",
- "NSMicrophoneUsageDescription": "जब आप यात्रा सहायक से बोलकर पूछते हैं, तब Hopday माइक्रोफ़ोन इस्तेमाल करता है।",
- "NSSpeechRecognitionUsageDescription": "जब आप यात्रा सहायक से बोलकर पूछते हैं, तब Hopday आपकी बात को टेक्स्ट में बदलता है।",
- "NSHealthShareUsageDescription": "Hopday आपके कदम पढ़ता है ताकि दिखा सके कि यात्रा के हर दिन आप कितना चले।",
- "NSHealthUpdateUsageDescription": "Hopday कभी हेल्थ में कुछ नहीं लिखता। यह सिर्फ़ आपके कदम पढ़ता है ताकि दिखा सके कि यात्रा के हर दिन आप कितना चले।"
+ "ios": {
+  "NSLocationWhenInUseUsageDescription": "Hopday आपकी लोकेशन का इस्तेमाल प्लान की जगहों पर आपकी पहुँच दर्ज करने और अगले पड़ाव तक लगने वाला समय दिखाने के लिए करता है।",
+  "NSLocationAlwaysAndWhenInUseUsageDescription": "सिर्फ़ तब, जब आप Hopday में “बैकग्राउंड में लोकेशन” चालू करें, और सिर्फ़ यात्राओं के दौरान: “निकलने का समय” सूचना आपकी जगह से गिनी जाती है। आपकी लोकेशन 6 घंटे बाद मिटा दी जाती है।",
+  "NSCameraUsageDescription": "Hopday कैमरा इस्तेमाल करता है ताकि आप टिकट या बुकिंग की फ़ोटो लेकर उसे यात्रा में जोड़ सकें।",
+  "NSPhotoLibraryUsageDescription": "Hopday आपकी फ़ोटो खोलता है ताकि आप बुकिंग और टिकट के स्क्रीनशॉट यात्रा में जोड़ सकें।",
+  "NSMicrophoneUsageDescription": "जब आप यात्रा सहायक से बोलकर पूछते हैं, तब Hopday माइक्रोफ़ोन इस्तेमाल करता है।",
+  "NSSpeechRecognitionUsageDescription": "जब आप यात्रा सहायक से बोलकर पूछते हैं, तब Hopday आपकी बात को टेक्स्ट में बदलता है।",
+  "NSHealthShareUsageDescription": "Hopday आपके कदम पढ़ता है ताकि दिखा सके कि यात्रा के हर दिन आप कितना चले।",
+  "NSHealthUpdateUsageDescription": "Hopday कभी हेल्थ में कुछ नहीं लिखता। यह सिर्फ़ आपके कदम पढ़ता है ताकि दिखा सके कि यात्रा के हर दिन आप कितना चले।"
+ }
 }

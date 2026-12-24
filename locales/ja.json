@@ -1,10 +1,12 @@
 {
- "NSLocationWhenInUseUsageDescription": "Hopdayは、プランの場所へのチェックインと次の目的地までの所要時間の表示に位置情報を使います。",
- "NSLocationAlwaysAndWhenInUseUsageDescription": "Hopdayで「バックグラウンドでの位置情報」をオンにした場合のみ、旅行中だけ使います。「出発の時間」の通知を現在地から計算します。位置情報は6時間後に削除されます。",
- "NSCameraUsageDescription": "Hopdayは、チケットや予約を撮影して旅行に追加するためにカメラを使います。",
- "NSPhotoLibraryUsageDescription": "Hopdayは、予約やチケットのスクリーンショットを旅行に追加するために写真を開きます。",
- "NSMicrophoneUsageDescription": "Hopdayは、旅行アシスタントに音声で質問するときにマイクを使います。",
- "NSSpeechRecognitionUsageDescription": "Hopdayは、旅行アシスタントに音声で質問するときに話した内容を文字に変換します。",
- "NSHealthShareUsageDescription": "Hopdayは、旅行の各日に歩いた距離を表示するために歩数を読み取ります。",
- "NSHealthUpdateUsageDescription": "Hopdayはヘルスケアに書き込みません。旅行の各日に歩いた距離を表示するために歩数を読み取るだけです。"
+ "ios": {
+  "NSLocationWhenInUseUsageDescription": "Hopdayは、プランの場所へのチェックインと次の目的地までの所要時間の表示に位置情報を使います。",
+  "NSLocationAlwaysAndWhenInUseUsageDescription": "Hopdayで「バックグラウンドでの位置情報」をオンにした場合のみ、旅行中だけ使います。「出発の時間」の通知を現在地から計算します。位置情報は6時間後に削除されます。",
+  "NSCameraUsageDescription": "Hopdayは、チケットや予約を撮影して旅行に追加するためにカメラを使います。",
+  "NSPhotoLibraryUsageDescription": "Hopdayは、予約やチケットのスクリーンショットを旅行に追加するために写真を開きます。",
+  "NSMicrophoneUsageDescription": "Hopdayは、旅行アシスタントに音声で質問するときにマイクを使います。",
+  "NSSpeechRecognitionUsageDescription": "Hopdayは、旅行アシスタントに音声で質問するときに話した内容を文字に変換します。",
+  "NSHealthShareUsageDescription": "Hopdayは、旅行の各日に歩いた距離を表示するために歩数を読み取ります。",
+  "NSHealthUpdateUsageDescription": "Hopdayはヘルスケアに書き込みません。旅行の各日に歩いた距離を表示するために歩数を読み取るだけです。"
+ }
 }

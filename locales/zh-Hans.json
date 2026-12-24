@@ -1,10 +1,12 @@
 {
- "NSLocationWhenInUseUsageDescription": "Hopday 使用你的位置，在你到达行程中的地点时签到，并显示到下一站需要多久。",
- "NSLocationAlwaysAndWhenInUseUsageDescription": "仅当你在 Hopday 中打开“后台位置”，且仅在旅行期间：“该出发了”提醒会从你所在的位置计算。你的位置会在 6 小时后删除。",
- "NSCameraUsageDescription": "Hopday 使用相机，方便你拍下门票或预订并添加到行程中。",
- "NSPhotoLibraryUsageDescription": "Hopday 打开你的照片，方便你把预订和门票截图添加到行程中。",
- "NSMicrophoneUsageDescription": "当你用语音向旅行助手提问时，Hopday 会使用麦克风。",
- "NSSpeechRecognitionUsageDescription": "当你用语音向旅行助手提问时，Hopday 会把你说的话转成文字。",
- "NSHealthShareUsageDescription": "Hopday 读取你的步数，显示你在旅行每天走了多远。",
- "NSHealthUpdateUsageDescription": "Hopday 从不写入“健康”。它只读取你的步数，显示你在旅行每天走了多远。"
+ "ios": {
+  "NSLocationWhenInUseUsageDescription": "Hopday 使用你的位置，在你到达行程中的地点时签到，并显示到下一站需要多久。",
+  "NSLocationAlwaysAndWhenInUseUsageDescription": "仅当你在 Hopday 中打开“后台位置”，且仅在旅行期间：“该出发了”提醒会从你所在的位置计算。你的位置会在 6 小时后删除。",
+  "NSCameraUsageDescription": "Hopday 使用相机，方便你拍下门票或预订并添加到行程中。",
+  "NSPhotoLibraryUsageDescription": "Hopday 打开你的照片，方便你把预订和门票截图添加到行程中。",
+  "NSMicrophoneUsageDescription": "当你用语音向旅行助手提问时，Hopday 会使用麦克风。",
+  "NSSpeechRecognitionUsageDescription": "当你用语音向旅行助手提问时，Hopday 会把你说的话转成文字。",
+  "NSHealthShareUsageDescription": "Hopday 读取你的步数，显示你在旅行每天走了多远。",
+  "NSHealthUpdateUsageDescription": "Hopday 从不写入“健康”。它只读取你的步数，显示你在旅行每天走了多远。"
+ }
 }

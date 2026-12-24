@@ -1,10 +1,12 @@
 {
- "NSLocationWhenInUseUsageDescription": "Hopday używa Twojej lokalizacji, aby odnotować przybycie do miejsc z planu i pokazać, ile zajmie dotarcie do następnego punktu.",
- "NSLocationAlwaysAndWhenInUseUsageDescription": "Tylko jeśli włączysz „Lokalizację w tle” w Hopday i tylko podczas podróży: powiadomienie „czas wyruszyć” liczy wtedy czas od miejsca, w którym jesteś. Lokalizacja jest usuwana po 6 godzinach.",
- "NSCameraUsageDescription": "Hopday używa aparatu, abyś mógł sfotografować bilet lub rezerwację i dodać ją do podróży.",
- "NSPhotoLibraryUsageDescription": "Hopday otwiera Twoje zdjęcia, abyś mógł dodać do podróży zrzuty ekranu rezerwacji i biletów.",
- "NSMicrophoneUsageDescription": "Hopday używa mikrofonu, gdy pytasz asystenta podróży głosem.",
- "NSSpeechRecognitionUsageDescription": "Hopday zamienia to, co mówisz, na tekst, gdy pytasz asystenta podróży głosem.",
- "NSHealthShareUsageDescription": "Hopday odczytuje Twoje kroki, aby pokazać, ile przeszedłeś każdego dnia podróży.",
- "NSHealthUpdateUsageDescription": "Hopday nigdy nie zapisuje danych w Zdrowiu. Odczytuje tylko kroki, aby pokazać, ile przeszedłeś każdego dnia podróży."
+ "ios": {
+  "NSLocationWhenInUseUsageDescription": "Hopday używa Twojej lokalizacji, aby odnotować przybycie do miejsc z planu i pokazać, ile zajmie dotarcie do następnego punktu.",
+  "NSLocationAlwaysAndWhenInUseUsageDescription": "Tylko jeśli włączysz „Lokalizację w tle” w Hopday i tylko podczas podróży: powiadomienie „czas wyruszyć” liczy wtedy czas od miejsca, w którym jesteś. Lokalizacja jest usuwana po 6 godzinach.",
+  "NSCameraUsageDescription": "Hopday używa aparatu, abyś mógł sfotografować bilet lub rezerwację i dodać ją do podróży.",
+  "NSPhotoLibraryUsageDescription": "Hopday otwiera Twoje zdjęcia, abyś mógł dodać do podróży zrzuty ekranu rezerwacji i biletów.",
+  "NSMicrophoneUsageDescription": "Hopday używa mikrofonu, gdy pytasz asystenta podróży głosem.",
+  "NSSpeechRecognitionUsageDescription": "Hopday zamienia to, co mówisz, na tekst, gdy pytasz asystenta podróży głosem.",
+  "NSHealthShareUsageDescription": "Hopday odczytuje Twoje kroki, aby pokazać, ile przeszedłeś każdego dnia podróży.",
+  "NSHealthUpdateUsageDescription": "Hopday nigdy nie zapisuje danych w Zdrowiu. Odczytuje tylko kroki, aby pokazać, ile przeszedłeś każdego dnia podróży."
+ }
 }
