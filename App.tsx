@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, BackHandler, Linking, PermissionsAndroid, Platform, Pressable, StatusBar, StyleSheet, Text, View } from "react-native";
+import { Animated, BackHandler, Easing, Linking, PermissionsAndroid, Platform, Pressable, StatusBar, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView, WebViewMessageEvent } from "react-native-webview";
 import type { ShouldStartLoadRequest } from "react-native-webview/lib/WebViewTypes";
@@ -80,6 +80,10 @@ const NAVY = "#14213D";
 /* What the web app sees inside the iPhone app: window.HopdayNative */
 const BRIDGE = `
 (function(){
+  /* tell the app as soon as the page has drawn, so the logo cover can go (the page then shows its own logo animation) */
+  if (!window.__hdPainted) { window.__hdPainted = 1;
+    var painted = function(){ try { window.ReactNativeWebView.postMessage(JSON.stringify({ id: 0, type: "painted", data: {} })); } catch (e) {} };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", painted); else painted(); }
   if (window.HopdayNative) return;
   var n = 0, waiting = {};
   function call(type, data){
@@ -377,6 +381,17 @@ function Hopday() {
   const [uri, setUri] = useState(() => { try { return notifUrl(Notifications.getLastNotificationResponse()) || HOME; } catch { return HOME; } });
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
+  /* the Hopday logo, gently breathing, until the page has drawn */
+  const [cover, setCover] = useState(true);
+  const [fade] = useState(() => new Animated.Value(1)), [pulse] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(pulse, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 0, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+    ]));
+    loop.start(); return () => loop.stop();
+  }, [pulse]);
+  useEffect(() => { if (!cover) Animated.timing(fade, { toValue: 0, duration: 220, useNativeDriver: true }).start(); }, [cover, fade]);
 
   useEffect(() => {
     const t = setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 4000);
@@ -435,6 +450,7 @@ function Hopday() {
   const onMessage = useCallback(async (e: WebViewMessageEvent) => {
     let msg: { id: number; type: string; data: any };
     try { msg = JSON.parse(e.nativeEvent.data); } catch { return; }
+    if (msg.type === "painted") { setCover(false); SplashScreen.hideAsync().catch(() => {}); return; }
     try {
       if (msg.type === "steps") reply(msg.id, true, await stepsFor(String(msg.data.date)));
       else if (msg.type === "appleSignIn") reply(msg.id, true, await appleSignIn());
@@ -517,7 +533,7 @@ function Hopday() {
         textZoom={100}
         showsVerticalScrollIndicator={false}
         showsHorizontalScrollIndicator={false}
-        onLoadEnd={() => { setReady(true); SplashScreen.hideAsync().catch(() => {}); }}
+        onLoadEnd={() => { setReady(true); setCover(false); SplashScreen.hideAsync().catch(() => {}); }}
         onError={(e: any) => { if (!ready || /offline|internet|-1009/i.test(e.nativeEvent.description || "")) setFailed(true); }}
         onContentProcessDidTerminate={() => web.current?.reload()}
         applicationNameForUserAgent="HopdayApp/1.0"
@@ -533,13 +549,13 @@ function Hopday() {
         bounces={false}
         contentInsetAdjustmentBehavior="never"
         automaticallyAdjustContentInsets={false}
-        startInLoadingState
-        renderLoading={() => (
-          <View style={[styles.center, StyleSheet.absoluteFill]}>
-            <ActivityIndicator color="#FFB020" size="large" />
-          </View>
-        )}
       />
+      {failed ? null : (
+        <Animated.View pointerEvents={cover ? "auto" : "none"} style={[StyleSheet.absoluteFill, styles.cover, { opacity: fade }]} accessibilityLabel="Hopday is loading">
+          <Animated.Image source={require("./assets/splash-icon.png")} resizeMode="contain"
+            style={{ width: 220, height: 220, opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 0.55] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 0.94] }) }] }} />
+        </Animated.View>
+      )}
     </View>
   );
 }
@@ -548,6 +564,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: NAVY },
   web: { flex: 1, backgroundColor: NAVY },
   hidden: { opacity: 0, position: "absolute", width: 1, height: 1 },
+  cover: { alignItems: "center", justifyContent: "center", backgroundColor: NAVY },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, backgroundColor: NAVY },
   title: { color: "#fff", fontSize: 24, fontWeight: "800", marginBottom: 10 },
   text: { color: "#C9D2E3", fontSize: 16, textAlign: "center", lineHeight: 22, marginBottom: 24 },
