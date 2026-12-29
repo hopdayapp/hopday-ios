@@ -35,9 +35,24 @@ const LOC_URL = "https://yonkisqhwyquydvjjwqq.supabase.co/functions/v1/loc";
 const keyFile = () => new File(Paths.document, "bgloc-key.txt");
 const readKey = () => { try { const f = keyFile(); return f.exists ? f.textSync().trim() : ""; } catch { return ""; } };
 const writeKey = (k: string) => { try { const f = keyFile(); if (!f.exists) f.create(); f.write(k); } catch {} };
+/* The places noted in the last 12 hours also stay on this phone (never sent anywhere), so when you open Hopday
+   it can check you in at the stops you passed while the app was closed. Cleared when the switch is turned off. */
+const TRAIL_MS = 12 * 3600e3;
+const trailFile = () => new File(Paths.document, "bgloc-trail.json");
+const readTrail = (): any[] => { try { const f = trailFile(); const a = f.exists ? JSON.parse(f.textSync() || "[]") : []; return Array.isArray(a) ? a : []; } catch { return []; } };
+const addTrail = (locs: any[]) => {
+  try {
+    const now = Date.now(), a = readTrail().filter((x) => x && now - x.t < TRAIL_MS);
+    for (const l of locs) { const c = l?.coords; if (!c || !(c.accuracy <= 150)) continue;
+      a.push({ t: Math.round(l.timestamp || now), lat: +c.latitude.toFixed(5), lng: +c.longitude.toFixed(5), acc: Math.round(c.accuracy) }); }
+    const f = trailFile(); if (!f.exists) f.create(); f.write(JSON.stringify(a.slice(-400)));
+  } catch {}
+};
+const clearTrail = () => { try { const f = trailFile(); if (f.exists) f.delete(); } catch {} };
 TaskManager.defineTask(BG_TASK, async ({ data, error }: any) => {
   if (error) return;
   const locs = data?.locations; if (!Array.isArray(locs) || !locs.length) return;
+  addTrail(locs);
   const l = locs[locs.length - 1], k = readKey(); if (!/^[0-9a-f]{32}$/.test(k)) return;
   try {
     const r = await fetch(LOC_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k, lat: l.coords.latitude, lng: l.coords.longitude, acc: l.coords.accuracy }) });
@@ -59,15 +74,20 @@ async function bgLocStart(o: any) {
   if (bg.status !== "granted" && o?.ask) bg = await Location.requestBackgroundPermissionsAsync();
   if (bg.status !== "granted") return { always: false, running: false };
   writeKey(k);
+  // updates started by an older build kept iOS's automatic pause: restart them once with the settings below
+  const optsFile = new File(Paths.document, "bgloc-opts.txt"); let optsV = ""; try { optsV = optsFile.exists ? optsFile.textSync().trim() : ""; } catch {}
+  if (optsV !== "2" && (await bgRunning())) await Location.stopLocationUpdatesAsync(BG_TASK).catch(() => {});
+  try { if (!optsFile.exists) optsFile.create(); optsFile.write("2"); } catch {}
   if (!(await bgRunning())) await Location.startLocationUpdatesAsync(BG_TASK, {
     accuracy: Location.Accuracy.Balanced, distanceInterval: 150, timeInterval: 5 * 60e3,
-    deferredUpdatesInterval: 5 * 60e3, deferredUpdatesDistance: 150, pausesUpdatesAutomatically: true,
-    activityType: Location.ActivityType.Other, showsBackgroundLocationIndicator: false,
+    deferredUpdatesInterval: 5 * 60e3, deferredUpdatesDistance: 150, pausesUpdatesAutomatically: false,   // iOS was pausing for good once you stood still (e.g. after landing)
+    activityType: Location.ActivityType.Fitness, showsBackgroundLocationIndicator: false,
     foregroundService: { notificationTitle: String(o?.title || "Hopday").slice(0, 60), notificationBody: String(o?.body || "").slice(0, 120), notificationColor: "#FFB020" },
   });
   return { always: true, running: true };
 }
-async function bgLocStop() { if (await bgRunning()) await Location.stopLocationUpdatesAsync(BG_TASK); return true; }
+async function bgLocStop(o?: any) { if (await bgRunning()) await Location.stopLocationUpdatesAsync(BG_TASK); if (o?.clear) clearTrail(); return true; }
+function bgLocTrail(o: any) { const since = Math.max(Number(o?.since) || 0, Date.now() - TRAIL_MS); return readTrail().filter((x) => x && x.t >= since); }
 
 /* Speech to text with the phone's own recogniser (Apple / Google): the web page's speech API is blocked inside apps */
 const SPEECH_OK = (() => { try { return IOS ? !!ExpoSpeechRecognitionModule : !!ExpoSpeechRecognitionModule.isRecognitionAvailable(); } catch { return false; } })();
@@ -114,7 +134,7 @@ const BRIDGE = `
     /* the day for the Home/Lock Screen widget and the Live Activity: {timeline:[{at, props}], live: props|null, liveOn: bool} */
     tripStatus: ${IOS ? 'function(s){ return call("tripStatus", s || {}); }' : "undefined"},
     /* optional location in the background during a trip: status() -> {always, denied, running}; start({key, ask, title, body}) -> {always, running}; stop() */
-    bgLocation: { status: function(){ return call("bgLocStatus", {}); }, start: function(o){ return call("bgLocStart", o || {}); }, stop: function(){ return call("bgLocStop", {}); } },
+    bgLocation: { status: function(){ return call("bgLocStatus", {}); }, start: function(o){ return call("bgLocStart", o || {}); }, stop: function(o){ return call("bgLocStop", o || {}); }, trail: function(o){ return call("bgLocTrail", o || {}); } },
     /* Android only: asks for a phone permission before the page uses it ("location" | "camera" | "microphone") */
     askPermission: ${IOS ? "undefined" : 'function(kind){ return call("askPermission", {kind: kind}); }'}
   };
@@ -464,7 +484,8 @@ function Hopday() {
       else if (msg.type === "openLink") reply(msg.id, true, await openLink(String(msg.data.url || "")));
       else if (msg.type === "bgLocStatus") reply(msg.id, true, await bgLocStatus());
       else if (msg.type === "bgLocStart") reply(msg.id, true, await bgLocStart(msg.data));
-      else if (msg.type === "bgLocStop") reply(msg.id, true, await bgLocStop());
+      else if (msg.type === "bgLocStop") reply(msg.id, true, await bgLocStop(msg.data));
+      else if (msg.type === "bgLocTrail") reply(msg.id, true, bgLocTrail(msg.data));
       else if (msg.type === "askPermission") reply(msg.id, true, await askPermission(String(msg.data.kind || "")));
       else if (msg.type === "speechStart") reply(msg.id, true, await speechStart(msg.data));
       else if (msg.type === "speechStop") { ExpoSpeechRecognitionModule.stop(); reply(msg.id, true, true); }
